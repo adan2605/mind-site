@@ -1,7 +1,7 @@
 "use strict";
 // Catalogue MIND : vidéos éducatives YouTube en français, triées et rangées par univers.
 // Une ligne par vidéo, champs séparés par des tabulations :
-// identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères), durée (s), vues,
+// identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères, 4 Développement personnel), durée (s), vues,
 // âge approximatif en jours (vide si inconnu), passages sponsorisés début-fin (SponsorBlock), chaîne, titre.
 // Pour ajouter une vidéo : copier une ligne et la modifier. Les passages sponsorisés sont aussi mis à jour pendant la lecture.
 window.CATALOGUE = (() => {
@@ -9,8 +9,9 @@ window.CATALOGUE = (() => {
     "Monsieur Phi", "Le Précepteur", "Le Précepteur à l'essentiel", "Cyrus North", "Philoxime", "Hygiène Mentale",
     "La Tronche en Biais", "Politikon", "ScienceEtonnante", "e-penser", "DirtyBiology", "Le Réveilleur",
     "Micmaths", "Balade Mentale", "Scilabus", "Passe-Science", "AstronoGeek", "C'est pas sorcier", "Dr Nozman",
-    "Jamy - Epicurieux", "Le dessous des images - ARTE", "Antoine vs Science", "Doc Seven", "Le Monde de Jamy", "Lumni"];
-  const themes = ["Histoire", "Philosophie", "Science", "Mystères"];
+    "Jamy - Epicurieux", "Le dessous des images - ARTE", "Antoine vs Science", "Doc Seven", "Le Monde de Jamy", "Lumni",
+    "1 jour, 1 question", "Maître Lucas", "BayaM", "Steve Masson - Cerveau et apprentissage"];
+  const themes = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel"];
   const rows = `
 TjtuqWwVHdU	3	1372	2504059		0-104	0	Ces 4 complots ont véritablement existé
 0sUeP-NrCvo	0	1065	1979860		0-15,975-1041	0	5 trucs totalement absurdes de l'Histoire
@@ -227,7 +228,6 @@ r_YPNMzjoT0	1	1280	24263			12	Théoriser la cité (Aristote, Les Politiques)
 tMkpjjjDRYI	3	1441	3381003			13	Sommes-nous seuls dans l'Univers ? Le paradoxe de Fermi
 Rj3jTw2DxXQ	2	1163	3083027			13	La mécanique quantique en 7 idées
 vs_Zzf_vL2I	2	846	2636409			13	Le paradoxe de Simpson
-RVB3PBPxMWg	2	1739	2578392			13	Mieux apprendre et étudier : les (vraies) techniques scientifiques
 3MJJvXGuDag	2	1405	2106176			13	La gravité quantique à boucles
 S-W0NX97DB0	2	1120	1885903			13	Le jeu de la vie
 1YrbUBSo4Os	2	910	1691520			13	L'infini
@@ -488,7 +488,6 @@ KoQ6pLHJphw	2	1512	227153			28	Les bébés : comment ça marche ?
 Q6_b5N_56Gk	0	1530	152704			28	Pourquoi les Bretons sont si uniques ?
 c1RTDlvmhKc	0	958	146270			28	Pourquoi la citrouille est le symbole d'Halloween ?
 Q9L-z2U59qs	0	567	130987	21		28	Le château de Chambord se fissure : enquête sur un monument en danger
-8e3FMC6Q3Lc	2	1538	129551			28	Pourquoi rêve-t-on et pourquoi oublions-nous nos rêves ?
 wYJgfTpApvw	3	1519	106072			28	Fantômes, revenants, maisons hantées : que dit la science ?
 z-t2dFiGlTY	2	1540	103105			28	Le monde fascinant des sous-marins militaires
 4ej7Xtd7YFM	0	1534	98209			28	11 novembre : fin de la guerre, début des mémoires
@@ -503,6 +502,43 @@ O_zOZPHcbdk	0	250	175996			29	De la fin de l'URSS à l'affirmation de la Russie
 po7iuNe3S7I	0	257	103879			29	Mayotte, une île stratégique à l'histoire compliquée
 NtF7NufSalM	0	263	64289			29	Le modèle de Clausewitz et la théorie de la guerre
 NPLZt1kUIik	2	393	26170			29	Leibniz et Newton, le calcul infinitésimal
+F-jkR2cz278	4	344	98694	730		31	Confiance en soi et affirmation de soi
+y_UshMDcnV4	4	371	626622	730		31	Les émotions, c'est quoi ?
+pyeXvjCVfy8	4	1575	1554237	4745		22	Joie, peur, tristesse, colère… que d'émotions !
+xKFcHFP3tbQ	4	1575	183249	365		22	Comment maîtriser ses émotions ?
+8eD30gemBbs	4	81	51556	3650		22	Comment prennent forme nos émotions ?
+7RtMNSviRxk	4	76	17793	3650		22	Quels sont les effets du rire ?
+DUGd4diH0Xo	4	102	51341	4015		30	Peut-on mesurer le bonheur ?
+A9gFokK-4X8	4	180	164179	2920		32	C'est quoi, un ami ?
+pLDZ7dD2sLc	4	111	432607	3650		30	C'est quoi vivre ensemble ?
+urMz-iKUMe0	4	102	655845	2555		30	Pourquoi ce sont les parents qui décident ?
+xZeS8Bwf_0w	4	821	14364	1095		29	Oral : gérer son stress
+PdkUWNQZqHY	4	191	43382	1460		29	La santé mentale des jeunes
+boQpWs9317Y	4	215	6372	365		29	Le Burn-Out scolaire
+ARgdIANoddQ	4	189	7555	1460		29	L'écoanxiété : décryptage et solutions
+RVB3PBPxMWg	4	1739	2582270	1095		13	Mieux apprendre et étudier : les vraies techniques scientifiques
+058Spo5bBUg	4	413	171627	365		31	Apprendre à apprendre
+wJ-ZRll0Thc	4	244	133440	1460		31	La mémoire : des méthodes pour apprendre ses leçons
+tfXcUfP81w4	4	274	199255	1460		33	Aide ton cerveau à mieux apprendre !
+a58osGe7MCI	4	540	1247336	1095		24	Trou de mémoire : Comment retrouver l'information perdue ?
+jMfQq-DAZ-c	4	174	103372	1825		28	Comment préserver sa mémoire ?
+Crh3MtpVZxM	4	1561	1436970	4015		22	Peut-on améliorer sa mémoire ?
+8aq5xQsmxRk	4	102	160156	3650		30	À quoi sert le cerveau ?
+_FPWZNj_qmg	4	102	572861	3650		30	À quoi ça sert l'école ?
+yRCKUuVY3-g	4	718	285081	300		24	Tests de QI : Peut-on vraiment mesurer l'intelligence ?
+4yggy1N3jQ8	4	102	2669573	4015		30	À quoi ça sert de dormir ?
+ZtoAXkYw5eo	4	892	716681	365		24	Pourquoi on ronfle ? Pourquoi on dort ? Questions sur le sommeil
+pnDczsX21-Q	4	1560	197607	730		22	Comment bien dormir ?
+8e3FMC6Q3Lc	4	1538	130623	210		28	Pourquoi rêve-t-on et pourquoi oublions-nous nos rêves ?
+JXyBwzw9nWw	4	102	284811	2920		30	Pourquoi passe-t-on de plus en plus de temps sur les écrans ?
+OZjNmTWYNZ8	4	319	871428	1460		31	Le temps d'écran pour les enfants
+vtQ2zI1-4Kk	4	102	611608	4015		30	Quels sont les dangers d'Internet ?
+zeAjp6B_DNs	4	102	1935206	4015		30	C'est quoi le harcèlement à l'école ?
+zUW3JyLtYsQ	4	102	578875	2920		30	C'est quoi le cyberharcèlement ?
+zcqNNobJ6aE	4	926	298812	1825		24	Fake news contre cerveau
+2y-gne5bBNY	4	102	1019942	4015		30	C'est quoi la puberté ?
+dchDdYBKq2Q	4	102	1010868	3650		30	C'est quoi la dyslexie ?
+lmW16ySRcPQ	4	102	866908	4015		30	C'est quoi l'autisme ?
 `;
   return rows.trim().split("\n").map((line) => {
     const [id, th, d, v, a, s, c, t] = line.split("\t");

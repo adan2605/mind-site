@@ -28,6 +28,7 @@
 [data-theme="Philosophie"] { --accent: #a98bff; }
 [data-theme="Science"] { --accent: #5fd0e6; }
 [data-theme="Mystères"] { --accent: #ef6f9a; }
+[data-theme="Développement personnel"] { --accent: #7ddc8f; }
 [data-theme="Tous"] { --accent: var(--white); }
 
 * { box-sizing: border-box; }
@@ -369,3 +370,9 @@ dialog .meta { margin: 0 clamp(1rem, 3vw, 1.8rem) .6rem; color: var(--muted); fo
 #preview-player:fullscreen { display: flex; flex-direction: column; background: #000; }
 #preview-player:fullscreen .embed { flex: 1; aspect-ratio: auto; }
 @media (max-width: 640px) { #c-back, #c-fwd, #c-dur { display: none; } }
+
+/* Espace parents */
+.parents h2 { margin: 1.2rem 0 .4rem; font-family: var(--serif); font-size: 1.35rem; }
+.parents h2:first-child { margin-top: 0; }
+.parents ul { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+.parents p { color: var(--white) !important; line-height: 1.6; }

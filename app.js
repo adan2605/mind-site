@@ -2,12 +2,13 @@
 // MIND : catalogue de vidéos éducatives YouTube en français, rangées par univers.
 // Les données viennent de catalogue.js (window.CATALOGUE). Chaque entrée :
 // id (YouTube), t titre, c chaîne, d durée (s), v vues, a âge approx. (jours), th univers, s passages sponsorisés [[début, fin], …].
-const topics = ["Histoire", "Philosophie", "Science", "Mystères"];
+const topics = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel"];
 const blurbs = {
   Histoire: "Rois, empires, guerres et révolutions racontés par les meilleurs vulgarisateurs.",
   Philosophie: "Grandes questions, esprit critique et penseurs, expliqués simplement.",
   Science: "Physique, biologie, espace, maths : comprendre comment marche le monde.",
   Mystères: "Énigmes, légendes et phénomènes étranges, examinés avec méthode.",
+  "Développement personnel": "Émotions, confiance en soi, sommeil, mémoire, écrans : mieux se connaître et mieux apprendre.",
 };
 const videos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
 const byId = new Map(videos.map((v) => [v.id, v]));
@@ -25,6 +26,7 @@ const pages = {
   inspiration: ["Que veux-tu découvrir aujourd’hui ?", "Choisis un univers."],
   suggestions: ["Suggestions", "Des vidéos proches de ce que tu as déjà regardé."],
   creer: ["Créer un cours", "Décris un sujet : MIND prépare un brouillon privé de 3 scènes narrées."],
+  parents: ["Espace parents", "Ce que MIND fait pour vos enfants, et ce que vous pouvez régler de votre côté."],
   historique: ["Historique", "Les vidéos que tu as ouvertes."],
   bibliotheque: ["Bibliothèque", "Les vidéos que tu as enregistrées."],
 };
@@ -211,7 +213,7 @@ async function play(video) {
     playerVars: { controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, autoplay: 1, hl: "fr", cc_lang_pref: "fr" },
     events: {
       onReady: (event) => { event.target.playVideo(); controls.hidden = false; updateControls(); },
-      onStateChange: updateControls,
+      onStateChange: (event) => { updateControls(); if (event.data === 0 && current === video) playNext(); },
     },
   });
   watcher = setInterval(() => {
@@ -234,11 +236,12 @@ find("#preview-save").addEventListener("click", () => {
   toggleSaved(current.id);
   updateSaveButton();
 });
-find("#preview-next").addEventListener("click", () => {
+function playNext() {
   const list = currentList.length > 1 ? currentList : videos.filter((v) => v.th === current?.th);
   const i = list.indexOf(current);
   openVideo(list[(i + 1) % list.length]);
-});
+}
+find("#preview-next").addEventListener("click", playNext);
 dialog.addEventListener("close", () => { stopPlayer(); current = null; if (["historique", "bibliotheque", "suggestions"].includes(activePage())) render(); });
 
 function openVideo(video) {
@@ -391,6 +394,26 @@ function render() {
     const pool = videos.filter((v) => !history.includes(v.id));
     const close = shuffle(pool.filter((v) => channels.has(v.c) || liked.has(v.th))).slice(0, 24);
     cards(close.length ? close : shuffle(pool).slice(0, 24), "Tu as tout vu ! Reviens bientôt.", false);
+  } else if (page === "parents") {
+    const box = document.createElement("div");
+    box.className = "panel parents";
+    box.innerHTML = `
+      <h2>Ce que fait MIND</h2>
+      <ul>
+        <li>Chaque vidéo est choisie par l’équipe parmi des chaînes éducatives françaises reconnues (1 jour 1 question, C’est pas sorcier, Lumni, Jamy…).</li>
+        <li>Les passages sponsorisés connus sont sautés automatiquement.</li>
+        <li>Le lecteur utilise les boutons MIND, et à la fin d’une vidéo, MIND enchaîne sur une autre vidéo du catalogue au lieu des suggestions de YouTube.</li>
+        <li>Aucun compte, aucune donnée personnelle : l’historique et la bibliothèque restent sur l’appareil.</li>
+      </ul>
+      <h2>Pourquoi un lien vers YouTube reste visible</h2>
+      <p>Les vidéos sont lues avec le lecteur officiel de YouTube. Ses règles imposent que son logo et le titre de la vidéo restent affichés et cliquables : MIND n’a pas le droit de les masquer. Un clic dessus ouvre YouTube dans un nouvel onglet.</p>
+      <h2>Ce que vous pouvez régler</h2>
+      <ul>
+        <li><strong>Compte supervisé Google (Family Link)</strong> : si votre enfant arrive sur YouTube, il y retrouve vos réglages de contrôle parental.</li>
+        <li><strong>Mode restreint de YouTube</strong> : il filtre les contenus pour adultes sur YouTube, dans le navigateur de l’appareil.</li>
+        <li><strong>Temps d’écran (iPhone, iPad, Mac)</strong> ou <strong>Family Link (Android)</strong> : vous pouvez limiter les sites accessibles. Si vous bloquez youtube.com, vérifiez ensuite qu’une vidéo se lance toujours dans MIND.</li>
+      </ul>`;
+    content.append(box);
   } else if (page === "creer") {
     createForm(content);
   } else {
