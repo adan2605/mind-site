@@ -31,6 +31,7 @@
 [data-theme="Développement personnel"] { --accent: #7ddc8f; }
 [data-theme="Sciences de pointe"] { --accent: #6f8cff; }
 [data-theme="Sujets qui marquent"] { --accent: #e0574f; }
+[data-theme="Psychologie"] { --accent: #f0a0d8; }
 [data-theme="Tous"] { --accent: var(--white); }
 
 * { box-sizing: border-box; }

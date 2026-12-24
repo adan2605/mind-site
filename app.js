@@ -2,7 +2,7 @@
 // MIND : catalogue de vidéos éducatives YouTube en français, rangées par univers.
 // Les données viennent de catalogue.js (window.CATALOGUE). Chaque entrée :
 // id (YouTube), t titre, c chaîne, d durée (s), v vues, a âge approx. (jours), th univers, s passages sponsorisés [[début, fin], …].
-const topics = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel", "Sciences de pointe", "Sujets qui marquent"];
+const topics = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel", "Sciences de pointe", "Sujets qui marquent", "Psychologie"];
 const blurbs = {
   Histoire: "Rois, empires, guerres et révolutions racontés par les meilleurs vulgarisateurs.",
   Philosophie: "Grandes questions, esprit critique et penseurs, expliqués simplement.",
@@ -10,17 +10,18 @@ const blurbs = {
   Mystères: "Énigmes, légendes et phénomènes étranges, examinés avec méthode.",
   "Développement personnel": "Émotions, confiance en soi, sommeil, mémoire, écrans : mieux se connaître et mieux apprendre.",
   "Sciences de pointe": "Physique quantique, relativité, cosmologie, Gödel, conscience : les idées les plus vertigineuses, expliquées par des chercheurs.",
+  Psychologie: "Attachement, amour, peur, mémoire, manipulation, foules, animaux, méchants de cinéma : comprendre ce qui se passe dans nos têtes.",
   "Sujets qui marquent": "Génocides, bombes atomiques, esclavage, dictatures, attentats : comprendre les pages les plus dures de l’histoire. Certaines vidéos contiennent des témoignages et des images difficiles.",
 };
 const allVideos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
 const byId = new Map(allVideos.map((v) => [v.id, v]));
 
 /* ---------- Espaces par âge ----------
-   MIND Junior : moins de 14 ans, seulement les vidéos des chaînes jeunesse (v.j).
-   MIND 14+ : à partir de 14 ans, tout le catalogue. On peut aussi choisir Junior.
-   Un profil Junior qui fête ses 14 ans découvre peu à peu les vidéos 14+ pendant un an, puis passe en 14+.
+   MIND Junior : moins de 16 ans, seulement les vidéos des chaînes jeunesse (v.j).
+   MIND 16+ : à partir de 16 ans, tout le catalogue. On peut aussi choisir Junior.
+   Un profil Junior qui fête ses 16 ans découvre peu à peu les vidéos 16+ pendant un an, puis passe en 16+.
    Le profil (mois et année de naissance) reste sur l'appareil : rien n'est envoyé. */
-const ADULT_AGE = 14;
+const ADULT_AGE = 16;
 let profile = (() => { try { return JSON.parse(localStorage.getItem("mind-profile")); } catch { return null; } })();
 function ageInMonths(birth) {
   const [y, m] = String(birth || "").split("-").map(Number);
@@ -35,7 +36,7 @@ function spaceInfo() {
   const canAdult = months >= ADULT_AGE * 12;
   if (!canAdult) return { space: "junior", share: 0, canAdult };
   if (profile.space === "plus") return { space: "plus", share: 1, canAdult };
-  // Profil Junior qui a passé 14 ans : ouverture progressive sur 12 mois.
+  // Profil Junior qui a passé 16 ans : ouverture progressive sur 12 mois.
   const share = profile.grownUp ? Math.min(1, (months - ADULT_AGE * 12 + 1) / 12) : 0;
   return { space: share >= 1 ? "plus" : "junior", share, canAdult };
 }
@@ -47,7 +48,7 @@ function applySpace() {
   document.body.dataset.space = info.space;
   const badge = document.getElementById("space");
   if (badge) {
-    badge.textContent = info.space === "plus" ? "Espace 14+" : "MIND Junior";
+    badge.textContent = info.space === "plus" ? "Espace 16+" : "MIND Junior";
     badge.hidden = !profile;
   }
 }
@@ -452,7 +453,7 @@ function render() {
       <h2>Pourquoi un lien vers YouTube reste visible</h2>
       <p>Les vidéos sont lues avec le lecteur officiel de YouTube. Ses règles imposent que son logo et le titre de la vidéo restent affichés et cliquables : MIND n’a pas le droit de les masquer. Un clic dessus ouvre YouTube dans un nouvel onglet.</p>
       <h2>Les deux espaces</h2>
-      <p><strong>MIND Junior</strong> (moins de 14 ans) ne montre que des vidéos de chaînes jeunesse : 1 jour 1 question, C’est pas sorcier, Jamy, Lumni, Maître Lucas… <strong>L’espace 14+</strong> ouvre tout le catalogue. Le jour de ses 14 ans, un profil Junior découvre peu à peu les vidéos 14+, pendant un an.</p>
+      <p><strong>MIND Junior</strong> (moins de 16 ans) ne montre que des vidéos de chaînes jeunesse : 1 jour 1 question, C’est pas sorcier, Jamy, Lumni, Maître Lucas… <strong>L’espace 16+</strong> ouvre tout le catalogue. Le jour de ses 16 ans, un profil Junior découvre peu à peu les vidéos 16+, pendant un an.</p>
       <p>L’âge est indiqué sur cet appareil et n’est envoyé nulle part. Il n’y a pas de vérification : c’est à vous de faire le premier réglage avec votre enfant.</p>
       <p><button class="secondary" type="button" id="reset-profile">Modifier la date de naissance</button></p>
       <h2>Ce que vous pouvez régler</h2>
