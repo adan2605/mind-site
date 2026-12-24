@@ -29,6 +29,8 @@
 [data-theme="Science"] { --accent: #5fd0e6; }
 [data-theme="Mystères"] { --accent: #ef6f9a; }
 [data-theme="Développement personnel"] { --accent: #7ddc8f; }
+[data-theme="Sciences de pointe"] { --accent: #6f8cff; }
+[data-theme="Sujets qui marquent"] { --accent: #e0574f; }
 [data-theme="Tous"] { --accent: var(--white); }
 
 * { box-sizing: border-box; }

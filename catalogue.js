@@ -2,7 +2,7 @@
 // Catalogue MIND : vidéos éducatives YouTube en français, triées et rangées par univers.
 // Une ligne par vidéo, champs séparés par des tabulations :
 // (j = vidéo visible dans MIND Junior, calculé d'après la chaîne : voir la liste junior plus bas)
-// identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères, 4 Développement personnel), durée (s), vues,
+// identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères, 4 Développement personnel, 5 Sciences de pointe, 6 Sujets qui marquent), durée (s), vues,
 // âge approximatif en jours (vide si inconnu), passages sponsorisés début-fin (SponsorBlock), chaîne, titre.
 // Pour ajouter une vidéo : copier une ligne et la modifier. Les passages sponsorisés sont aussi mis à jour pendant la lecture.
 window.CATALOGUE = (() => {
@@ -15,8 +15,12 @@ window.CATALOGUE = (() => {
     "1 jour, 1 question", "Maître Lucas", "BayaM", "Steve Masson - Cerveau et apprentissage", "Philax",
     "Philax et Ethan", "Ewan Franck", "Bigslaay", "L’ANTIHÉROS", "S'enrichir",
     "Chemin de Sagesse", "ASTRE", "FabienOlicard", "Fabien Olicard La deuxième chaîne", "Inoxtag",
-    "Tibo InShape RAW", "David Laroche FR", "Maryam Gadery", "Les Lueurs", "ARTE"];
-  const themes = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel"];
+    "Tibo InShape RAW", "David Laroche FR", "Maryam Gadery", "Les Lueurs", "ARTE",
+    "Photons Jumeaux", "ScienceClic", "ScienceClic et Thomaths", "Science4All", "CEA",
+    "Institut d'Optique", "Aurelien Barrau", "France Culture", "Université de Genève (UNIGE)", "Nota Bene et EHESS",
+    "Le Monde", "Les Arènes du Savoir", "Le Dessous des Cartes - ARTE", "Ça commence aujourd'hui - France Télévisions", "Jean-Marc Jancovici",
+    "Mémorial de la Shoah", "Nota Bonus"];
+  const themes = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel", "Sciences de pointe", "Sujets qui marquent"];
   const rows = `
 TjtuqWwVHdU	3	1372	2504059		0-104	0	Ces 4 complots ont véritablement existé
 0sUeP-NrCvo	0	1065	1979860		0-15,975-1041	0	5 trucs totalement absurdes de l'Histoire
@@ -231,12 +235,12 @@ cw-CiDXgp_g	1	919	39202			12	Y a-t-il une nature humaine ? Le débat Chomsky-Fou
 7FlAvKnBksg	1	1198	24831			12	Foucault : pouvoirs et résistances
 r_YPNMzjoT0	1	1280	24263			12	Théoriser la cité (Aristote, Les Politiques)
 tMkpjjjDRYI	3	1441	3381003			13	Sommes-nous seuls dans l'Univers ? Le paradoxe de Fermi
-Rj3jTw2DxXQ	2	1163	3083027			13	La mécanique quantique en 7 idées
+Rj3jTw2DxXQ	5	1163	3083027			13	La mécanique quantique en 7 idées
 vs_Zzf_vL2I	2	846	2636409			13	Le paradoxe de Simpson
 3MJJvXGuDag	2	1405	2106176			13	La gravité quantique à boucles
 S-W0NX97DB0	2	1120	1885903			13	Le jeu de la vie
 1YrbUBSo4Os	2	910	1691520			13	L'infini
-5R6k2mEacZo	2	1145	1606535			13	L'intrication quantique
+5R6k2mEacZo	5	1145	1606535			13	L'intrication quantique
 KaRd_eB2qOA	2	1239	1135185			13	La suprématie quantique de Google
 mFilSnstW8U	2	2134	1032199			13	Le LHC : le plus grand accélérateur de particules du monde
 g_nTfZ9OgJs	2	492	964155		469-482	13	Le théorème des 4 couleurs
@@ -250,8 +254,8 @@ iM8cya6RcuU	3	1332	855951			13	Pourquoi dort-on ? Le mystère scientifique du so
 xuBzQ38DNhE	2	1291	854873			13	Une intelligence artificielle peut-elle être créative ?
 uk2G8-vebm4	2	1104	848834			13	Un électron peut-il (vraiment) être à 2 endroits à la fois ?
 mfhfSRjzlvc	2	1771	831563		1750-1762	13	Les photons existent-ils ?
-1hVm_SyUcwE	2	1797	722737			13	Chats de Schrödinger et décohérence quantique
-v3eSu9ac7Wk	2	1149	704176			13	Le plus gros problème de la mécanique quantique : la mesure
+1hVm_SyUcwE	5	1797	722737			13	Chats de Schrödinger et décohérence quantique
+v3eSu9ac7Wk	5	1149	704176			13	Le plus gros problème de la mécanique quantique : la mesure
 1WKWEbmaN30	2	1099	690609			13	Les ondes gravitationnelles
 6JLgWX9iqgo	2	1712	2244265			14	La relativité générale
 PMhqLQRpjhw	0	980	1784704			14	Fritz Haber : sauver l'humanité en cherchant à la détruire
@@ -259,7 +263,7 @@ dZyeKmytFeA	0	527	1769330			14	Ératosthène : un bâton et un chameau pour mesu
 7dpFeXV_hqs	0	789	1693272			14	Alan Turing : Enigma, ordinateur et pomme empoisonnée
 nxHH-uq_0Sg	2	722	1434976			14	Max Planck : la catastrophe ultraviolette
 hJe5MDMWOaU	2	1750	1413614			14	Les trous noirs (1/2)
-mT2TBN_etBs	2	1196	1369526			14	Pourquoi la flèche du temps ?
+mT2TBN_etBs	5	1196	1369526			14	Pourquoi la flèche du temps ?
 HoZss4Sc1E0	2	1203	1360895			14	4 ou 5 choses que vous ignorez sur la respiration
 Yut87qR_thM	2	465	1356326		424-435	14	Bohr, l'étudiant troll
 kZTUhGhJfwk	2	1074	1317774			14	La dualité onde-corpuscule
@@ -376,13 +380,13 @@ j0H-RCfwFKs	2	702	208068		0-3,524-645	19	Pourquoi a-t-on le nez qui coule en hiv
 KtaFpu2aJME	2	1112	229568			20	E=mc² : une démonstration de la célèbre équation d'Einstein
 rHIPMHO_tNA	2	608	218159			20	L'entropie
 jxEtFZr21k8	2	1656	190057			20	L'origine de la vie : que sait-on ? (abiogenèse)
-kRdJMxGNf4s	2	1166	152470			20	Le spin (physique fondamentale)
+kRdJMxGNf4s	5	1166	152470			20	Le spin (physique fondamentale)
 kD5DHGbkYz0	2	1679	124964		1667-1679	20	La théorie de l'information de Claude Shannon
 16GlrK-bxaI	2	1394	124030			20	Les groupes de Galois, révolution mathématique
 TBXze1ZV6NE	2	1022	113997			20	Planck (physique fondamentale)
 P66h8D5Lkwk	2	552	95235			20	La machine de Turing, une révolution des mathématiques et de l'informatique
 33Nrg_AR4vQ	2	719	91235			20	La théorie de la lumière vue par Feynman
-SBwupYwDgHg	2	762	91032			20	Le théorème d'incomplétude de Kurt Gödel
+SBwupYwDgHg	5	762	91032			20	Le théorème d'incomplétude de Kurt Gödel
 TLBWxkx59yc	2	1481	84529			20	La physique des nanomachines biologiques
 VJ61CF9sxm4	2	1480	76564			20	Le démon de Maxwell et l'entropie
 StMTcVjrD5I	2	1220	73222			20	De l'ADN au corps complet : la morphogenèse
@@ -588,16 +592,66 @@ wi0AswO93I4	4	463	1652289	2920		46	Avoir confiance en soi en 5min - 6 faits scie
 vVJwq6C4ILM	4	905	319508	365		47	Le Secret Pour Avoir Confiance en Soi
 WpsLBoUcl6c	4	4284	1808856	730		48	Et si j'avais (enfin) confiance en moi ? Avec Christophe André
 2CVRBkwbsOc	4	1613	287107	330		49	Bonheur et confiance en soi
+bayTbt_8aNc	5	960	1005067	3285		13	Les Ordinateurs Quantiques
+82jOF4Q6gBU	5	1108	1813352	3650		13	Les théorèmes d'incomplétude de Gödel
+r-RHHrrdbfM	5	1548	1266317	3285		13	La Conscience (avec Monsieur Phi)
+gOQGkIVxv3w	5	1041	333978	1460		50	Intrication quantique (1/4) : le débat Bohr-Einstein
+xduUcFflYX0	5	1041	174981	1460		50	Intrication quantique (2/4) : les inégalités de Bell
+GznHE8sk9VM	5	1070	42077	730		20	La décohérence quantique, comment réconcilier quantique et classique
+QQyEu_mEVI8	5	1601	42359	1825		20	L'indéterminisme quantique (contextualité, réalisme, superdéterminisme)
+sg2BBldgKpo	5	389	302017	2555		51	Relativité Générale 1/8 - Ligne d'univers
+WsPM-vdXmbY	5	953	488390	2190		51	La théorie Quantique des Champs
+flz_aSIJS0A	5	758	261273	2190		51	Entropie et flèche du Temps
+OSNBW41rFwY	5	828	326449	2190		51	Les Forces sont-elles des illusions ?
+PmbNWJY6yQk	5	460	479399	3285		51	Le Vide
+8WeT7PbW3S8	5	1289	78057	365		52	La physique quantique en images
+vMnkmBCvGQc	5	1355	446639	3650		53	1+2+3+4+5+… = -1/12 ?
+2CqApwhwcTc	5	1483	128094	3650		53	Les théorèmes d'incomplétude de Gödel
+f13ZaZrfIUc	5	1172	545194	3650		53	Top 8 des monstres mathématiques
+CeyQB9SDMVE	5	1114	376365	3650		54	Si la relativité générale m’était contée… (par Etienne Klein)
+uqceIB-VHUk	5	4604	325318	2920		54	Introduction à la physique quantique, par Roland Lehoucq
+JCfeEPTeSdA	5	5588	135574	3285		55	L'intrication quantique, par Alain Aspect
+zjIC6jIQRKQ	5	6810	3519564	3285		56	L'Univers (1/11) : cours tout public d'Aurélien Barrau
+ityDFGkw3dI	5	3994	808754	3285		56	L'Univers (2/11) : intro et mythes, Aurélien Barrau
+6Oc-X4px5a4	5	840	945209	1825		57	Comprendre la physique quantique grâce au principe d'incertitude - Avec Étienne Klein
+cJjmx3MEB3U	5	1774	1524837	730		49	La quantique change-t-elle notre réalité ?
+Brj1LC42vLM	5	596	564735	1825		49	Le théorème de Gödel
+hiLgnIx6e8Q	5	5246	153287	365		58	Physique quantique: à l'aube d'une nouvelle révolution
+8FZca35-weA	6	1210	419421	270		59	Le génocide des Tutsis du Rwanda
+XcgOjq2wqGQ	6	726	814024	2920		60	Génocide au Rwanda : quel rôle a joué la France ?
+HJdNTQaGU5U	6	1087	2614260	365		60	Hiroshima, le choc nucléaire minute par minute
+l8Fr6vOkjdE	6	1599	253212	365		49	6 août 1945 : Hiroshima
+nNFKMte0mXQ	6	1619	517678	240		60	Tchernobyl, la catastrophe nucléaire minute par minute
+a8XZA0nit7M	6	1595	928164	240		0	La catastrophe de Tchernobyl
+jgu_xPmhN4Y	6	1277	532849	365		0	Hiroshima, la ville rasée par la bombe nucléaire
+T9NyFT1Fz2g	6	1069	1533985	1825		0	Le calvaire des esclaves qui traversent l'Atlantique
+tQtTz9ZLS_c	6	1556	786083	270		49	Est-il vrai que la morale a mis fin à l'esclavage ?
+Gt_pLAxs-0U	6	1667	36115	730		49	L’esclavage a-t-il mené au racisme ?
+7Vy1Cg5O5Pc	6	1650	420247	1460		13	L'expérience interdite : Milgram et la soumission à l'autorité
+Dp_8O2FhoCY	6	1311	1426523	2555		0	Comment un pays sombre dans la dictature ? (Guerre d'Espagne)
+ml0d7krNLAE	6	1654	1938767	2190		0	La Grande Famine irlandaise (1845-1851)
+8BhT8m46dXQ	6	543	263688	1460		61	Le génocide des Arméniens (1915-1916)
+5xAVxwcdkHM	6	902	595796	90		62	Ukraine : une nouvelle phase dans la guerre ?
+StYBza8N_es	6	1678	774996	300		49	TDAH : dysfonctionnement cérébral ou social ?
+rooFM4O_us8	6	3931	918748	2920		63	Gourou et secte : ils se sont fait endoctriner
+2JH6TwaDYW4	6	8011	805304	3285		64	Jancovici : à quand la rupture énergétique ?
+KrK9-mS3hFY	6	3157	85221	330		49	Faux et usage d'un faux antisémite
+ghH6YWBU99k	6	8833	113921	730		65	Témoignage de Ginette Kolinka, déportée de France au camp d’Auschwitz-Birkenau
+vE5JWMwteJg	6	1096	918343	1460		0	Les Protocoles des Sages de Sion : les Juifs veulent-ils dominer le monde ?
+vvI0xTBRoh8	6	6611	246406	730		66	Comment le nazisme s'est normalisé en Allemagne ? - Entretien avec Christian Ingrao
+qOYT1lbUbc8	6	1206	3155238	365		60	Attentats du 13-Novembre, le récit minute par minute
 `;
   // Chaînes adaptées aux moins de 14 ans : leurs vidéos sont visibles dans MIND Junior.
   // Toutes les autres vidéos sont réservées à l'espace 14 ans et plus.
   const junior = new Set(["C'est pas sorcier", "Jamy - Epicurieux", "Le Monde de Jamy", "Lumni", "Maître Lucas",
     "1 jour, 1 question", "BayaM", "Steve Masson - Cerveau et apprentissage", "Micmaths", "Scilabus", "e-penser",
     "Dr Nozman", "FabienOlicard", "Fabien Olicard La deuxième chaîne", "Inoxtag", "Tibo InShape RAW"]);
+  // Thèmes réservés à l'espace 14+, quelle que soit la chaîne.
+  const adultOnly = new Set(["Sciences de pointe", "Sujets qui marquent"]);
   return rows.trim().split("\n").map((line) => {
     const [id, th, d, v, a, s, c, t] = line.split("\t");
     return {
-      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)], j: junior.has(channels[Number(c)]),
+      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)], j: junior.has(channels[Number(c)]) && !adultOnly.has(themes[Number(th)]),
       d: Number(d), v: Number(v), a: a === "" ? null : Number(a),
       s: s ? s.split(",").map((seg) => seg.split("-").map(Number)) : [],
     };

@@ -2,13 +2,15 @@
 // MIND : catalogue de vidéos éducatives YouTube en français, rangées par univers.
 // Les données viennent de catalogue.js (window.CATALOGUE). Chaque entrée :
 // id (YouTube), t titre, c chaîne, d durée (s), v vues, a âge approx. (jours), th univers, s passages sponsorisés [[début, fin], …].
-const topics = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel"];
+const topics = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel", "Sciences de pointe", "Sujets qui marquent"];
 const blurbs = {
   Histoire: "Rois, empires, guerres et révolutions racontés par les meilleurs vulgarisateurs.",
   Philosophie: "Grandes questions, esprit critique et penseurs, expliqués simplement.",
   Science: "Physique, biologie, espace, maths : comprendre comment marche le monde.",
   Mystères: "Énigmes, légendes et phénomènes étranges, examinés avec méthode.",
   "Développement personnel": "Émotions, confiance en soi, sommeil, mémoire, écrans : mieux se connaître et mieux apprendre.",
+  "Sciences de pointe": "Physique quantique, relativité, cosmologie, Gödel, conscience : les idées les plus vertigineuses, expliquées par des chercheurs.",
+  "Sujets qui marquent": "Génocides, bombes atomiques, esclavage, dictatures, attentats : comprendre les pages les plus dures de l’histoire. Certaines vidéos contiennent des témoignages et des images difficiles.",
 };
 const allVideos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
 const byId = new Map(allVideos.map((v) => [v.id, v]));
