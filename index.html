@@ -15,7 +15,7 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#feed">MIND<span>.</span></a>
+    <div class="brand-box"><a class="brand" href="#feed">MIND<span>.</span></a><button class="space-badge" id="space" type="button" hidden>MIND Junior</button></div>
     <div class="search"><label class="sr" for="search">Rechercher une vidéo</label><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Rechercher une vidéo, une chaîne, un sujet…"></div>
     <nav class="tools" aria-label="Outils personnels"><a href="#creer">Créer</a><a href="#historique">Historique</a><a href="#bibliotheque">Bibliothèque</a><a href="#parents">Parents</a></nav>
   </header>
@@ -35,6 +35,24 @@
     <a href="#suggestions"><span aria-hidden="true">◇</span><span>Suggestions</span></a>
     <a class="primary" href="#surprise"><span aria-hidden="true">✦</span><span>Surprends-moi</span></a>
   </nav>
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">Bienvenue sur MIND</h2>
+    <p>Des vidéos pour apprendre et grandir, choisies pour ton âge.</p>
+    <form id="welcome-form">
+      <label for="birth-month">Quand es-tu né ou née ?</label>
+      <div class="birth"><select id="birth-month" aria-label="Mois de naissance"></select><select id="birth-year" aria-label="Année de naissance"></select></div>
+      <p class="error" id="welcome-error" role="alert"></p>
+      <button class="primary" type="submit">Continuer</button>
+      <small>Ta date reste sur cet appareil, elle n'est envoyée à personne.</small>
+    </form>
+    <div id="welcome-choice" hidden>
+      <p>Tu as 14 ans ou plus : choisis ton espace. Tu pourras changer quand tu veux.</p>
+      <div class="choices">
+        <button class="tile" type="button" id="choose-junior" data-theme="Science">MIND Junior<small>Vidéos jeunesse : 1 jour 1 question, C'est pas sorcier, Jamy…</small></button>
+        <button class="tile" type="button" id="choose-plus" data-theme="Philosophie">Espace 14+<small>Tout le catalogue : philosophie, histoire, développement personnel…</small></button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="preview" aria-labelledby="preview-title">
     <form method="dialog"><button class="secondary" aria-label="Fermer la vidéo">✕</button></form>
     <div id="preview-player"><div class="embed" id="preview-youtube"></div>

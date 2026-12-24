@@ -10,8 +10,46 @@ const blurbs = {
   Mystères: "Énigmes, légendes et phénomènes étranges, examinés avec méthode.",
   "Développement personnel": "Émotions, confiance en soi, sommeil, mémoire, écrans : mieux se connaître et mieux apprendre.",
 };
-const videos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
-const byId = new Map(videos.map((v) => [v.id, v]));
+const allVideos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
+const byId = new Map(allVideos.map((v) => [v.id, v]));
+
+/* ---------- Espaces par âge ----------
+   MIND Junior : moins de 14 ans, seulement les vidéos des chaînes jeunesse (v.j).
+   MIND 14+ : à partir de 14 ans, tout le catalogue. On peut aussi choisir Junior.
+   Un profil Junior qui fête ses 14 ans découvre peu à peu les vidéos 14+ pendant un an, puis passe en 14+.
+   Le profil (mois et année de naissance) reste sur l'appareil : rien n'est envoyé. */
+const ADULT_AGE = 14;
+let profile = (() => { try { return JSON.parse(localStorage.getItem("mind-profile")); } catch { return null; } })();
+function ageInMonths(birth) {
+  const [y, m] = String(birth || "").split("-").map(Number);
+  if (!y || !m) return null;
+  const now = new Date();
+  return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+}
+const hashUnit = (id) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
+function spaceInfo() {
+  const months = ageInMonths(profile?.birth);
+  if (months == null) return { space: "junior", share: 0, canAdult: false };
+  const canAdult = months >= ADULT_AGE * 12;
+  if (!canAdult) return { space: "junior", share: 0, canAdult };
+  if (profile.space === "plus") return { space: "plus", share: 1, canAdult };
+  // Profil Junior qui a passé 14 ans : ouverture progressive sur 12 mois.
+  const share = profile.grownUp ? Math.min(1, (months - ADULT_AGE * 12 + 1) / 12) : 0;
+  return { space: share >= 1 ? "plus" : "junior", share, canAdult };
+}
+let videos = allVideos;
+function applySpace() {
+  const info = spaceInfo();
+  if (profile && info.space === "plus" && profile.space !== "plus" && profile.grownUp) { profile.space = "plus"; saveProfile(); }
+  videos = info.space === "plus" ? allVideos : allVideos.filter((v) => v.j || hashUnit(v.id) < info.share);
+  document.body.dataset.space = info.space;
+  const badge = document.getElementById("space");
+  if (badge) {
+    badge.textContent = info.space === "plus" ? "Espace 14+" : "MIND Junior";
+    badge.hidden = !profile;
+  }
+}
+function saveProfile() { try { localStorage.setItem("mind-profile", JSON.stringify(profile)); } catch { /* stockage indisponible */ } }
 const PAGE = 36;
 
 const find = (selector) => document.querySelector(selector);
@@ -37,6 +75,8 @@ function read(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage indisponible */ }
 }
+applySpace();
+const visible = (id) => videos.some((v) => v.id === id);
 let saved = read("mind-library", []).filter((id) => byId.has(id));
 let history = read("mind-history", []).filter((id) => byId.has(id));
 let sort = read("mind-sort", "populaires");
@@ -349,6 +389,8 @@ function forYou() {
 
 function render() {
   const page = activePage();
+  const shownTopics = topics.filter((t) => videos.some((v) => v.th === t));
+  if (topic && !shownTopics.includes(topic)) topic = "";
   const [title, description] = pages[page];
   const query = normalize(search.value.trim());
   dialog.dataset.page = page;
@@ -359,7 +401,7 @@ function render() {
   });
   content.replaceChildren();
   content.dataset.page = page;
-  themes.replaceChildren(...["", ...topics].map((value) => {
+  themes.replaceChildren(...["", ...shownTopics].map((value) => {
     const item = button(value || "Tous les thèmes", () => selectTopic(value));
     item.dataset.theme = value || "Tous";
     item.setAttribute("aria-pressed", String(page === "feed" && topic === value));
@@ -376,7 +418,7 @@ function render() {
   } else if (page === "inspiration") {
     const options = document.createElement("div");
     options.className = "options";
-    for (const value of topics) {
+    for (const value of shownTopics) {
       const list = videos.filter((v) => v.th === value);
       const tile = button(value, () => selectTopic(value), "tile");
       tile.dataset.theme = value;
@@ -388,7 +430,7 @@ function render() {
     }
     content.append(options);
   } else if (page === "suggestions") {
-    const seen = history.map((id) => byId.get(id)).filter(Boolean);
+    const seen = history.filter(visible).map((id) => byId.get(id)).filter(Boolean);
     const channels = new Set(seen.slice(0, 20).map((v) => v.c));
     const liked = new Set(seen.slice(0, 20).map((v) => v.th));
     const pool = videos.filter((v) => !history.includes(v.id));
@@ -407,6 +449,10 @@ function render() {
       </ul>
       <h2>Pourquoi un lien vers YouTube reste visible</h2>
       <p>Les vidéos sont lues avec le lecteur officiel de YouTube. Ses règles imposent que son logo et le titre de la vidéo restent affichés et cliquables : MIND n’a pas le droit de les masquer. Un clic dessus ouvre YouTube dans un nouvel onglet.</p>
+      <h2>Les deux espaces</h2>
+      <p><strong>MIND Junior</strong> (moins de 14 ans) ne montre que des vidéos de chaînes jeunesse : 1 jour 1 question, C’est pas sorcier, Jamy, Lumni, Maître Lucas… <strong>L’espace 14+</strong> ouvre tout le catalogue. Le jour de ses 14 ans, un profil Junior découvre peu à peu les vidéos 14+, pendant un an.</p>
+      <p>L’âge est indiqué sur cet appareil et n’est envoyé nulle part. Il n’y a pas de vérification : c’est à vous de faire le premier réglage avec votre enfant.</p>
+      <p><button class="secondary" type="button" id="reset-profile">Modifier la date de naissance</button></p>
       <h2>Ce que vous pouvez régler</h2>
       <ul>
         <li><strong>Compte supervisé Google (Family Link)</strong> : si votre enfant arrive sur YouTube, il y retrouve vos réglages de contrôle parental.</li>
@@ -414,14 +460,73 @@ function render() {
         <li><strong>Temps d’écran (iPhone, iPad, Mac)</strong> ou <strong>Family Link (Android)</strong> : vous pouvez limiter les sites accessibles. Si vous bloquez youtube.com, vérifiez ensuite qu’une vidéo se lance toujours dans MIND.</li>
       </ul>`;
     content.append(box);
+    box.querySelector("#reset-profile").addEventListener("click", openWelcome);
   } else if (page === "creer") {
     createForm(content);
   } else {
     const ids = page === "bibliotheque" ? saved : history;
-    cards(ids.map((id) => byId.get(id)).filter(Boolean), page === "bibliotheque" ?
+    cards(ids.filter(visible).map((id) => byId.get(id)).filter(Boolean), page === "bibliotheque" ?
       "Ta bibliothèque est vide. Utilise le bouton ＋ d’une vidéo pour l’enregistrer." :
       "Ton historique est vide. Ouvre une vidéo pour commencer.");
   }
 }
 
+/* ---------- Accueil : choix de l'espace ---------- */
+const welcome = find("#welcome");
+function openWelcome() {
+  const form = find("#welcome-form");
+  const year = find("#birth-year");
+  const month = find("#birth-month");
+  const choice = find("#welcome-choice");
+  const error = find("#welcome-error");
+  const now = new Date().getFullYear();
+  if (!year.options.length) {
+    year.append(new Option("Année", ""));
+    for (let y = now; y >= now - 100; y--) year.append(new Option(String(y), String(y)));
+    month.append(new Option("Mois", ""));
+    ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+      .forEach((name, i) => month.append(new Option(name, String(i + 1))));
+  }
+  if (profile?.birth) { const [y, m] = profile.birth.split("-"); year.value = y; month.value = String(Number(m)); }
+  choice.hidden = true;
+  error.textContent = "";
+  form.hidden = false;
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!year.value || !month.value) { error.textContent = "Choisis ton mois et ton année de naissance."; return; }
+    const birth = `${year.value}-${String(month.value).padStart(2, "0")}`;
+    const months = ageInMonths(birth);
+    if (months < 0) { error.textContent = "Cette date est dans le futur."; return; }
+    if (months < ADULT_AGE * 12) {
+      profile = { birth, space: "junior", grownUp: true };
+      finishWelcome();
+    } else {
+      form.hidden = true;
+      choice.hidden = false;
+      find("#choose-junior").onclick = () => { profile = { birth, space: "junior", grownUp: false }; finishWelcome(); };
+      find("#choose-plus").onclick = () => { profile = { birth, space: "plus", grownUp: false }; finishWelcome(); };
+    }
+  };
+  if (!welcome.open) welcome.showModal();
+}
+function finishWelcome() {
+  saveProfile();
+  welcome.close();
+  applySpace();
+  shown = PAGE;
+  render();
+}
+welcome.addEventListener("cancel", (event) => { if (!profile) event.preventDefault(); });
+find("#space").addEventListener("click", () => {
+  const info = spaceInfo();
+  if (!info.canAdult) { location.hash = "parents"; return; }
+  profile.space = info.space === "plus" ? "junior" : "plus";
+  profile.grownUp = false;
+  saveProfile();
+  applySpace();
+  shown = PAGE;
+  render();
+});
+
+if (!profile) openWelcome();
 if (location.hash === "#surprise") surprise(); else render();

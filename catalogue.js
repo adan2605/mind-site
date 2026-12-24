@@ -1,6 +1,7 @@
 "use strict";
 // Catalogue MIND : vidéos éducatives YouTube en français, triées et rangées par univers.
 // Une ligne par vidéo, champs séparés par des tabulations :
+// (j = vidéo visible dans MIND Junior, calculé d'après la chaîne : voir la liste junior plus bas)
 // identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères, 4 Développement personnel), durée (s), vues,
 // âge approximatif en jours (vide si inconnu), passages sponsorisés début-fin (SponsorBlock), chaîne, titre.
 // Pour ajouter une vidéo : copier une ligne et la modifier. Les passages sponsorisés sont aussi mis à jour pendant la lecture.
@@ -588,10 +589,15 @@ vVJwq6C4ILM	4	905	319508	365		47	Le Secret Pour Avoir Confiance en Soi
 WpsLBoUcl6c	4	4284	1808856	730		48	Et si j'avais (enfin) confiance en moi ? Avec Christophe André
 2CVRBkwbsOc	4	1613	287107	330		49	Bonheur et confiance en soi
 `;
+  // Chaînes adaptées aux moins de 14 ans : leurs vidéos sont visibles dans MIND Junior.
+  // Toutes les autres vidéos sont réservées à l'espace 14 ans et plus.
+  const junior = new Set(["C'est pas sorcier", "Jamy - Epicurieux", "Le Monde de Jamy", "Lumni", "Maître Lucas",
+    "1 jour, 1 question", "BayaM", "Steve Masson - Cerveau et apprentissage", "Micmaths", "Scilabus", "e-penser",
+    "Dr Nozman", "FabienOlicard", "Fabien Olicard La deuxième chaîne", "Inoxtag", "Tibo InShape RAW"]);
   return rows.trim().split("\n").map((line) => {
     const [id, th, d, v, a, s, c, t] = line.split("\t");
     return {
-      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)],
+      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)], j: junior.has(channels[Number(c)]),
       d: Number(d), v: Number(v), a: a === "" ? null : Number(a),
       s: s ? s.split(",").map((seg) => seg.split("-").map(Number)) : [],
     };

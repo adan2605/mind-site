@@ -376,3 +376,22 @@ dialog .meta { margin: 0 clamp(1rem, 3vw, 1.8rem) .6rem; color: var(--muted); fo
 .parents h2:first-child { margin-top: 0; }
 .parents ul { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
 .parents p { color: var(--white) !important; line-height: 1.6; }
+
+/* Espaces par âge */
+.brand-box { display: flex; align-items: center; gap: .7rem; }
+.space-badge { padding: .3rem .7rem; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface-2);
+  color: var(--lavender); font-size: .75rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap; cursor: pointer; }
+body[data-space="junior"] .space-badge { color: #7ddc8f; }
+.space-badge[hidden] { display: none; }
+#welcome { max-width: 32rem; padding: clamp(1.3rem, 4vw, 2.2rem); }
+#welcome[open] { display: block; }
+#welcome h2 { margin: 0 0 .4rem; font-family: var(--serif); font-size: 1.9rem; }
+#welcome p { color: var(--muted); line-height: 1.5; }
+#welcome form { position: static; display: grid; gap: .8rem; margin: 1rem 0 0; }
+#welcome label { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#welcome .birth { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#welcome select { padding: .7rem; border-radius: .8rem; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--white); font: inherit; }
+#welcome .error { margin: 0; color: #ef6f9a; min-height: 1em; }
+#welcome small { color: var(--muted); }
+#welcome .choices { display: grid; gap: .8rem; }
+#welcome .tile { min-height: 6rem; }
