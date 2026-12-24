@@ -357,3 +357,15 @@ dialog .meta { margin: 0 clamp(1rem, 3vw, 1.8rem) .6rem; color: var(--muted); fo
 .skip:not(.on) { opacity: .75; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 clamp(1rem, 3vw, 1.8rem); }
 .actions .secondary[aria-pressed="true"] { color: var(--ink); background: var(--accent); border-color: transparent; }
+
+/* Contrôles MIND sous la vidéo */
+.controls { display: flex; align-items: center; gap: .5rem; padding: .6rem clamp(1rem, 3vw, 1.8rem); background: #000; }
+.controls[hidden] { display: none; }
+.controls .ctl { min-width: 2.6rem; height: 2.4rem; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: .7rem;
+  background: var(--surface-2); color: var(--white); cursor: pointer; font-size: .9rem; }
+.controls .ctl:hover { border-color: var(--lavender); }
+.ctl-time { min-width: 3.2rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: center; }
+#c-seek { flex: 1; min-width: 4rem; accent-color: var(--violet); }
+#preview-player:fullscreen { display: flex; flex-direction: column; background: #000; }
+#preview-player:fullscreen .embed { flex: 1; aspect-ratio: auto; }
+@media (max-width: 640px) { #c-back, #c-fwd, #c-dur { display: none; } }

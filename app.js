@@ -136,8 +136,50 @@ function stopPlayer() {
   clearTimeout(skipNote);
   try { player?.destroy(); } catch { /* déjà détruit */ }
   player = null;
+  controls.hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen?.();
   frameBox.replaceChildren();
 }
+
+/* Contrôles MIND : la barre de contrôle YouTube est désactivée (paramètre controls=0, autorisé par YouTube)
+   et remplacée par ces boutons, pilotés par l'API officielle du lecteur. Le lecteur lui-même n'est ni masqué ni modifié. */
+const controls = find("#controls");
+const seek = find("#c-seek");
+let seeking = false;
+function updateControls() {
+  if (!player?.getCurrentTime) return;
+  const t = player.getCurrentTime() || 0, d = player.getDuration() || current?.d || 0;
+  const playing = player.getPlayerState?.() === 1;
+  find("#c-play").textContent = playing ? "❚❚" : "▶";
+  find("#c-play").setAttribute("aria-label", playing ? "Pause" : "Lecture");
+  const muted = player.isMuted?.();
+  find("#c-mute").textContent = muted ? "🔇" : "🔊";
+  find("#c-mute").setAttribute("aria-label", muted ? "Remettre le son" : "Couper le son");
+  find("#c-time").textContent = fmtDuration(Math.floor(t));
+  find("#c-dur").textContent = fmtDuration(Math.floor(d));
+  seek.max = String(Math.floor(d));
+  if (!seeking) seek.value = String(Math.floor(t));
+}
+find("#c-play").addEventListener("click", () => {
+  if (!player?.getPlayerState) return;
+  if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo();
+  setTimeout(updateControls, 150);
+});
+const jump = (delta) => { if (player?.getCurrentTime) { player.seekTo(Math.max(0, player.getCurrentTime() + delta), true); updateControls(); } };
+find("#c-back").addEventListener("click", () => jump(-10));
+find("#c-fwd").addEventListener("click", () => jump(10));
+find("#c-mute").addEventListener("click", () => {
+  if (!player?.isMuted) return;
+  if (player.isMuted()) player.unMute(); else player.mute();
+  setTimeout(updateControls, 100);
+});
+find("#c-full").addEventListener("click", () => {
+  const box = find("#preview-player");
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else (box.requestFullscreen || box.webkitRequestFullscreen)?.call(box);
+});
+seek.addEventListener("input", () => { seeking = true; find("#c-time").textContent = fmtDuration(Number(seek.value)); });
+seek.addEventListener("change", () => { seeking = false; player?.seekTo?.(Number(seek.value), true); });
 
 function plainEmbed(video) {
   const frame = document.createElement("iframe");
@@ -166,10 +208,14 @@ async function play(video) {
   player = new YT.Player(target, {
     host: "https://www.youtube-nocookie.com",
     videoId: video.id,
-    playerVars: { rel: 0, playsinline: 1, iv_load_policy: 3, autoplay: 1, hl: "fr", cc_lang_pref: "fr" },
-    events: { onReady: (event) => event.target.playVideo() },
+    playerVars: { controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, autoplay: 1, hl: "fr", cc_lang_pref: "fr" },
+    events: {
+      onReady: (event) => { event.target.playVideo(); controls.hidden = false; updateControls(); },
+      onStateChange: updateControls,
+    },
   });
   watcher = setInterval(() => {
+    updateControls();
     if (!player?.getCurrentTime || !video.s?.length) return;
     const t = player.getCurrentTime();
     const seg = video.s.find(([a, b]) => t >= a && t < b - 0.5);

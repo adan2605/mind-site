@@ -37,7 +37,18 @@
   </nav>
   <dialog id="preview" aria-labelledby="preview-title">
     <form method="dialog"><button class="secondary" aria-label="Fermer la vidéo">✕</button></form>
-    <div id="preview-player"><div class="embed" id="preview-youtube"></div></div>
+    <div id="preview-player"><div class="embed" id="preview-youtube"></div>
+      <div class="controls" id="controls" hidden>
+        <button class="ctl" id="c-play" type="button" aria-label="Pause">❚❚</button>
+        <button class="ctl" id="c-back" type="button" aria-label="Reculer de 10 secondes">−10</button>
+        <button class="ctl" id="c-fwd" type="button" aria-label="Avancer de 10 secondes">+10</button>
+        <span class="ctl-time" id="c-time">0:00</span>
+        <input id="c-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position dans la vidéo">
+        <span class="ctl-time" id="c-dur">0:00</span>
+        <button class="ctl" id="c-mute" type="button" aria-label="Couper le son">🔊</button>
+        <button class="ctl" id="c-full" type="button" aria-label="Plein écran">⛶</button>
+      </div>
+    </div>
     <p class="category" id="preview-theme"></p>
     <h2 id="preview-title"></h2>
     <p class="meta" id="preview-meta"></p>
