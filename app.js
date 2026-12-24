@@ -1,0 +1,358 @@
+"use strict";
+// MIND : catalogue de vidéos éducatives YouTube en français, rangées par univers.
+// Les données viennent de catalogue.js (window.CATALOGUE). Chaque entrée :
+// id (YouTube), t titre, c chaîne, d durée (s), v vues, a âge approx. (jours), th univers, s passages sponsorisés [[début, fin], …].
+const topics = ["Histoire", "Philosophie", "Science", "Mystères"];
+const blurbs = {
+  Histoire: "Rois, empires, guerres et révolutions racontés par les meilleurs vulgarisateurs.",
+  Philosophie: "Grandes questions, esprit critique et penseurs, expliqués simplement.",
+  Science: "Physique, biologie, espace, maths : comprendre comment marche le monde.",
+  Mystères: "Énigmes, légendes et phénomènes étranges, examinés avec méthode.",
+};
+const videos = (window.CATALOGUE || []).filter((v) => topics.includes(v.th));
+const byId = new Map(videos.map((v) => [v.id, v]));
+const PAGE = 36;
+
+const find = (selector) => document.querySelector(selector);
+const content = find("#content");
+const search = find("#search");
+const themes = find("#themes");
+const toggle = find("#toggle");
+const dialog = find("#preview");
+const frameBox = find("#preview-youtube");
+const pages = {
+  feed: ["Pour vous", "Une sélection de vidéos éducatives en français, choisie pour toi."],
+  inspiration: ["Que veux-tu découvrir aujourd’hui ?", "Choisis un univers."],
+  suggestions: ["Suggestions", "Des vidéos proches de ce que tu as déjà regardé."],
+  creer: ["Créer un cours", "Décris un sujet : MIND prépare un brouillon privé de 3 scènes narrées."],
+  historique: ["Historique", "Les vidéos que tu as ouvertes."],
+  bibliotheque: ["Bibliothèque", "Les vidéos que tu as enregistrées."],
+};
+
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage indisponible */ }
+}
+let saved = read("mind-library", []).filter((id) => byId.has(id));
+let history = read("mind-history", []).filter((id) => byId.has(id));
+let sort = read("mind-sort", "populaires");
+let topic = "";
+let shown = PAGE;
+let currentList = [];
+let current = null;
+
+const normalize = (value) => value.toLocaleLowerCase("fr").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+const activePage = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : "feed";
+const fmtDuration = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`; };
+const fmtViews = (n) => n >= 1e6 ? `${(n / 1e6).toLocaleString("fr", { maximumFractionDigits: 1 })} M de vues` :
+  n >= 1e3 ? `${Math.round(n / 1e3).toLocaleString("fr")} k vues` : `${n} vues`;
+const fmtAge = (days) => days < 1 ? "aujourd’hui" : days < 30 ? `il y a ${days} j` : days < 365 ? `il y a ${Math.round(days / 30)} mois` :
+  `il y a ${Math.round(days / 365)} an${Math.round(days / 365) > 1 ? "s" : ""}`;
+const meta = (v) => [v.c, v.v ? fmtViews(v.v) : "", v.a != null ? fmtAge(v.a) : ""].filter(Boolean).join(" · ");
+const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sorters = {
+  populaires: (a, b) => b.v - a.v,
+  recentes: (a, b) => (a.a ?? 1e9) - (b.a ?? 1e9),
+  courtes: (a, b) => a.d - b.d,
+};
+
+function button(label, action, style = "secondary") {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = style;
+  el.textContent = label;
+  el.addEventListener("click", action);
+  return el;
+}
+
+function setThemes(open) {
+  themes.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+}
+toggle.addEventListener("click", () => setThemes(themes.hidden));
+themes.addEventListener("keydown", (event) => { if (event.key === "Escape") { setThemes(false); toggle.focus(); } });
+
+function selectTopic(value) {
+  topic = value;
+  search.value = "";
+  shown = PAGE;
+  setThemes(false);
+  if (activePage() !== "feed") location.hash = "feed"; else render();
+  window.scrollTo(0, 0);
+}
+search.addEventListener("input", () => {
+  topic = "";
+  shown = PAGE;
+  if (activePage() !== "feed") location.hash = "feed"; else render();
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#surprise") { surprise(); return; }
+  shown = PAGE;
+  render();
+  window.scrollTo(0, 0);
+});
+
+/* ---------- Lecteur YouTube avec saut des passages sponsorisés ---------- */
+let ytReady = null;
+function loadYouTube() {
+  if (window.YT?.Player) return Promise.resolve(true);
+  ytReady ??= new Promise((resolve) => {
+    const done = () => resolve(Boolean(window.YT?.Player));
+    const previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { previous?.(); done(); };
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => resolve(false);
+    document.head.append(script);
+    setTimeout(done, 6000);
+  });
+  return ytReady;
+}
+
+async function sha256Prefix(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 4);
+}
+// Met à jour les passages sponsorisés depuis SponsorBlock (base collaborative), sans envoyer l’identifiant exact de la vidéo.
+async function refreshSegments(video) {
+  try {
+    const prefix = await sha256Prefix(video.id);
+    const url = `https://sponsor.ajay.app/api/skipSegments/${prefix}?categories=${encodeURIComponent('["sponsor","selfpromo"]')}`;
+    const res = await fetch(url, { referrerPolicy: "no-referrer" });
+    if (!res.ok) return;
+    const hit = (await res.json()).find((item) => item.videoID === video.id);
+    if (hit) video.s = hit.segments.map((s) => [Number(s.segment[0]), Number(s.segment[1])]).filter(([a, b]) => b > a);
+  } catch { /* on garde les passages connus */ }
+}
+
+let player = null;
+let watcher = 0;
+let skipNote = 0;
+function stopPlayer() {
+  clearInterval(watcher);
+  clearTimeout(skipNote);
+  try { player?.destroy(); } catch { /* déjà détruit */ }
+  player = null;
+  frameBox.replaceChildren();
+}
+
+function plainEmbed(video) {
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?rel=0&playsinline=1&iv_load_policy=3&autoplay=1&hl=fr`;
+  frame.title = video.t;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frameBox.replaceChildren(frame);
+}
+
+function showSkip(seconds) {
+  const note = find("#preview-skip");
+  note.textContent = `Passage sponsorisé sauté (${Math.round(seconds)} s)`;
+  note.classList.add("on");
+  clearTimeout(skipNote);
+  skipNote = setTimeout(() => note.classList.remove("on"), 3500);
+}
+
+async function play(video) {
+  stopPlayer();
+  const target = document.createElement("div");
+  frameBox.replaceChildren(target);
+  refreshSegments(video);
+  if (!(await loadYouTube()) || current !== video) { if (current === video) plainEmbed(video); return; }
+  player = new YT.Player(target, {
+    host: "https://www.youtube-nocookie.com",
+    videoId: video.id,
+    playerVars: { rel: 0, playsinline: 1, iv_load_policy: 3, autoplay: 1, hl: "fr", cc_lang_pref: "fr" },
+    events: { onReady: (event) => event.target.playVideo() },
+  });
+  watcher = setInterval(() => {
+    if (!player?.getCurrentTime || !video.s?.length) return;
+    const t = player.getCurrentTime();
+    const seg = video.s.find(([a, b]) => t >= a && t < b - 0.5);
+    if (seg) { player.seekTo(seg[1], true); showSkip(seg[1] - seg[0]); }
+  }, 400);
+}
+
+function updateSaveButton() {
+  const b = find("#preview-save");
+  const on = current && saved.includes(current.id);
+  b.setAttribute("aria-pressed", String(Boolean(on)));
+  b.textContent = on ? "✓ Enregistrée" : "＋ Enregistrer";
+}
+find("#preview-save").addEventListener("click", () => {
+  if (!current) return;
+  toggleSaved(current.id);
+  updateSaveButton();
+});
+find("#preview-next").addEventListener("click", () => {
+  const list = currentList.length > 1 ? currentList : videos.filter((v) => v.th === current?.th);
+  const i = list.indexOf(current);
+  openVideo(list[(i + 1) % list.length]);
+});
+dialog.addEventListener("close", () => { stopPlayer(); current = null; if (["historique", "bibliotheque", "suggestions"].includes(activePage())) render(); });
+
+function openVideo(video) {
+  if (!video) return;
+  current = video;
+  history = [video.id, ...history.filter((id) => id !== video.id)].slice(0, 200);
+  save("mind-history", history);
+  dialog.dataset.theme = video.th;
+  find("#preview-theme").textContent = video.th;
+  find("#preview-title").textContent = video.t;
+  find("#preview-meta").textContent = `${meta(video)} · ${fmtDuration(video.d)}`;
+  find("#preview-skip").textContent = video.s?.length ? "Les passages sponsorisés de cette vidéo sont sautés automatiquement." : "";
+  find("#preview-skip").classList.toggle("on", Boolean(video.s?.length));
+  updateSaveButton();
+  if (!dialog.open) dialog.showModal();
+  play(video);
+}
+
+function surprise() {
+  const pool = videos.filter((v) => !history.includes(v.id) && (!topic || v.th === topic));
+  const pick = (pool.length ? pool : videos)[Math.floor(Math.random() * (pool.length || videos.length))];
+  window.history.replaceState(null, "", "#feed");
+  render();
+  openVideo(pick);
+}
+
+function toggleSaved(id) {
+  saved = saved.includes(id) ? saved.filter((x) => x !== id) : [id, ...saved];
+  save("mind-library", saved);
+}
+
+/* ---------- Affichage ---------- */
+function cards(items, emptyText, paged = true) {
+  currentList = items;
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = emptyText;
+    content.append(empty);
+    return;
+  }
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  for (const video of paged ? items.slice(0, shown) : items) {
+    const card = find("#card").content.cloneNode(true);
+    card.querySelector(".card").dataset.theme = video.th;
+    const img = card.querySelector("img");
+    img.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/mqdefault.jpg`;
+    card.querySelector(".duration").textContent = fmtDuration(video.d);
+    card.querySelector(".category").textContent = video.th;
+    card.querySelector("strong").textContent = video.t;
+    card.querySelector(".meta").textContent = meta(video);
+    card.querySelector(".open").addEventListener("click", () => openVideo(video));
+    const bookmark = card.querySelector(".bookmark");
+    const update = () => {
+      const on = saved.includes(video.id);
+      bookmark.setAttribute("aria-pressed", String(on));
+      bookmark.setAttribute("aria-label", `${on ? "Retirer de la bibliothèque" : "Enregistrer"} : ${video.t}`);
+      bookmark.textContent = on ? "✓" : "＋";
+    };
+    update();
+    bookmark.addEventListener("click", () => { toggleSaved(video.id); if (activePage() === "bibliotheque") render(); else update(); });
+    grid.append(card);
+  }
+  content.append(grid);
+  if (paged && items.length > shown) {
+    const more = button(`Voir plus de vidéos (${items.length - shown} restantes)`, () => { shown += PAGE; render(); }, "secondary more");
+    content.append(more);
+  }
+}
+
+function toolbar(count) {
+  const bar = document.createElement("div");
+  bar.className = "toolbar";
+  const label = document.createElement("span");
+  label.textContent = `${count.toLocaleString("fr")} vidéo${count > 1 ? "s" : ""}`;
+  const group = document.createElement("div");
+  group.className = "sort";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Trier les vidéos");
+  for (const [key, name] of [["populaires", "Populaires"], ["recentes", "Récentes"], ["courtes", "Plus courtes"]]) {
+    const b = button(name, () => { sort = key; save("mind-sort", sort); shown = PAGE; render(); }, "chip");
+    b.setAttribute("aria-pressed", String(sort === key));
+    group.append(b);
+  }
+  bar.append(label, group);
+  content.append(bar);
+}
+
+// Pour vous : on alterne les univers, en privilégiant ceux que l’utilisateur regarde, sans les vidéos déjà vues.
+function forYou() {
+  const weight = Object.fromEntries(topics.map((t) => [t, 1]));
+  for (const id of history.slice(0, 30)) { const v = byId.get(id); if (v) weight[v.th] += 1; }
+  const queues = Object.fromEntries(topics.map((t) => [t, shuffle(videos.filter((v) => v.th === t && !history.includes(v.id)).sort(sorters.populaires).slice(0, 120))]));
+  const out = [];
+  const total = Object.values(weight).reduce((a, b) => a + b, 0);
+  while (out.length < 240 && topics.some((t) => queues[t].length)) {
+    let r = Math.random() * total;
+    const t = topics.find((x) => (r -= weight[x]) < 0) ?? topics[0];
+    const next = queues[t].shift() ?? topics.map((x) => queues[x].shift()).find(Boolean);
+    if (next) out.push(next);
+  }
+  return out;
+}
+
+function render() {
+  const page = activePage();
+  const [title, description] = pages[page];
+  const query = normalize(search.value.trim());
+  dialog.dataset.page = page;
+  find("#title").textContent = page === "feed" && topic ? topic : page === "feed" && query ? "Résultats" : title;
+  find("#description").textContent = page === "feed" && topic ? blurbs[topic] : page === "feed" && query ? `Pour « ${search.value.trim()} »` : description;
+  document.querySelectorAll("nav a").forEach((link) => {
+    if (link.hash === `#${page}`) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  });
+  content.replaceChildren();
+  content.dataset.page = page;
+  themes.replaceChildren(...["", ...topics].map((value) => {
+    const item = button(value || "Tous les thèmes", () => selectTopic(value));
+    item.dataset.theme = value || "Tous";
+    item.setAttribute("aria-pressed", String(page === "feed" && topic === value));
+    return item;
+  }));
+
+  if (page === "feed") {
+    if (!topic && !query) { cards(forYou(), "Aucune vidéo disponible pour le moment."); return; }
+    const words = query.split(/\s+/).filter(Boolean);
+    const list = videos.filter((v) => (!topic || v.th === topic) &&
+      words.every((w) => normalize(`${v.t} ${v.c} ${v.th}`).includes(w))).sort(sorters[sort]);
+    toolbar(list.length);
+    cards(list, "Aucune vidéo ne correspond à ta recherche.");
+  } else if (page === "inspiration") {
+    const options = document.createElement("div");
+    options.className = "options";
+    for (const value of topics) {
+      const list = videos.filter((v) => v.th === value);
+      const tile = button(value, () => selectTopic(value), "tile");
+      tile.dataset.theme = value;
+      const channels = [...new Set(list.sort(sorters.populaires).map((v) => v.c))].slice(0, 3).join(", ");
+      const small = document.createElement("small");
+      small.textContent = `${list.length} vidéos · ${channels}`;
+      tile.append(small);
+      options.append(tile);
+    }
+    content.append(options);
+  } else if (page === "suggestions") {
+    const seen = history.map((id) => byId.get(id)).filter(Boolean);
+    const channels = new Set(seen.slice(0, 20).map((v) => v.c));
+    const liked = new Set(seen.slice(0, 20).map((v) => v.th));
+    const pool = videos.filter((v) => !history.includes(v.id));
+    const close = shuffle(pool.filter((v) => channels.has(v.c) || liked.has(v.th))).slice(0, 24);
+    cards(close.length ? close : shuffle(pool).slice(0, 24), "Tu as tout vu ! Reviens bientôt.", false);
+  } else if (page === "creer") {
+    createForm(content);
+  } else {
+    const ids = page === "bibliotheque" ? saved : history;
+    cards(ids.map((id) => byId.get(id)).filter(Boolean), page === "bibliotheque" ?
+      "Ta bibliothèque est vide. Utilise le bouton ＋ d’une vidéo pour l’enregistrer." :
+      "Ton historique est vide. Ouvre une vidéo pour commencer.");
+  }
+}
+
+if (location.hash === "#surprise") surprise(); else render();

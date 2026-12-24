@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060b">
+  <meta name="description" content="MIND : les meilleures vidéos éducatives en français, rangées par univers.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://sponsor.ajay.app; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>MIND — Découvrir</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalogue.js" defer></script>
+  <script src="learning.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#feed">MIND<span>.</span></a>
+    <div class="search"><label class="sr" for="search">Rechercher une vidéo</label><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Rechercher une vidéo, une chaîne, un sujet…"></div>
+    <nav class="tools" aria-label="Outils personnels"><a href="#creer">Créer</a><a href="#historique">Historique</a><a href="#bibliotheque">Bibliothèque</a></nav>
+  </header>
+  <div class="layout">
+    <aside>
+      <button class="secondary themes" id="toggle" aria-expanded="false" aria-controls="themes">☷ <span>Thèmes</span></button>
+      <div id="themes" class="theme-list" hidden></div>
+    </aside>
+    <main>
+      <header class="intro"><h1 id="title">Pour vous</h1><p id="description"></p></header>
+      <div id="content"></div>
+    </main>
+  </div>
+  <nav class="dock" aria-label="Navigation principale">
+    <a href="#feed"><span aria-hidden="true">▤</span><span>Pour <span class="wide">vous</span></span></a>
+    <a href="#inspiration"><span aria-hidden="true">✧</span><span>Univers</span></a>
+    <a href="#suggestions"><span aria-hidden="true">◇</span><span>Suggestions</span></a>
+    <a class="primary" href="#surprise"><span aria-hidden="true">✦</span><span>Surprends-moi</span></a>
+  </nav>
+  <dialog id="preview" aria-labelledby="preview-title">
+    <form method="dialog"><button class="secondary" aria-label="Fermer la vidéo">✕</button></form>
+    <div id="preview-player"><div class="embed" id="preview-youtube"></div></div>
+    <p class="category" id="preview-theme"></p>
+    <h2 id="preview-title"></h2>
+    <p class="meta" id="preview-meta"></p>
+    <p class="skip" id="preview-skip" role="status"></p>
+    <div class="actions">
+      <button class="secondary" id="preview-save" type="button" aria-pressed="false">＋ Enregistrer</button>
+      <button class="secondary" id="preview-next" type="button">Vidéo suivante →</button>
+    </div>
+  </dialog>
+  <template id="card">
+    <article class="card">
+      <button class="open" type="button"><span class="thumbnail"><img alt="" loading="lazy" decoding="async"><span class="duration"></span></span><span class="category"></span><strong></strong><span class="meta"></span></button>
+      <button class="bookmark secondary" type="button" aria-pressed="false">＋</button>
+    </article>
+  </template>
+</body>
+</html>
