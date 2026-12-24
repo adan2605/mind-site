@@ -6,11 +6,15 @@
 // Pour ajouter une vidéo : copier une ligne et la modifier. Les passages sponsorisés sont aussi mis à jour pendant la lecture.
 window.CATALOGUE = (() => {
   const channels = ["Nota Bene", "C'est une autre histoire", "L'Histoire nous le dira", "Histony", "Confessions d'Histoire",
-    "Monsieur Phi", "Le Précepteur", "Le Précepteur à l'essentiel", "Cyrus North", "Philoxime", "Hygiène Mentale",
-    "La Tronche en Biais", "Politikon", "ScienceEtonnante", "e-penser", "DirtyBiology", "Le Réveilleur",
-    "Micmaths", "Balade Mentale", "Scilabus", "Passe-Science", "AstronoGeek", "C'est pas sorcier", "Dr Nozman",
-    "Jamy - Epicurieux", "Le dessous des images - ARTE", "Antoine vs Science", "Doc Seven", "Le Monde de Jamy", "Lumni",
-    "1 jour, 1 question", "Maître Lucas", "BayaM", "Steve Masson - Cerveau et apprentissage"];
+    "Monsieur Phi", "Le Précepteur", "Le Précepteur à l'essentiel", "Cyrus North", "Philoxime",
+    "Hygiène Mentale", "La Tronche en Biais", "Politikon", "ScienceEtonnante", "e-penser",
+    "DirtyBiology", "Le Réveilleur", "Micmaths", "Balade Mentale", "Scilabus",
+    "Passe-Science", "AstronoGeek", "C'est pas sorcier", "Dr Nozman", "Jamy - Epicurieux",
+    "Le dessous des images - ARTE", "Antoine vs Science", "Doc Seven", "Le Monde de Jamy", "Lumni",
+    "1 jour, 1 question", "Maître Lucas", "BayaM", "Steve Masson - Cerveau et apprentissage", "Philax",
+    "Philax et Ethan", "Ewan Franck", "Bigslaay", "L’ANTIHÉROS", "S'enrichir",
+    "Chemin de Sagesse", "ASTRE", "FabienOlicard", "Fabien Olicard La deuxième chaîne", "Inoxtag",
+    "Tibo InShape RAW", "David Laroche FR", "Maryam Gadery", "Les Lueurs", "ARTE"];
   const themes = ["Histoire", "Philosophie", "Science", "Mystères", "Développement personnel"];
   const rows = `
 TjtuqWwVHdU	3	1372	2504059		0-104	0	Ces 4 complots ont véritablement existé
@@ -539,6 +543,50 @@ zcqNNobJ6aE	4	926	298812	1825		24	Fake news contre cerveau
 2y-gne5bBNY	4	102	1019942	4015		30	C'est quoi la puberté ?
 dchDdYBKq2Q	4	102	1010868	3650		30	C'est quoi la dyslexie ?
 lmW16ySRcPQ	4	102	866908	4015		30	C'est quoi l'autisme ?
+cahMFlbRcfo	4	642	130757	60		34	5 trucs que j’aurais aimé savoir avant mon ADOLESCENCE (ne la gâche pas)
+qyi5ZAvG2Ag	4	830	142042	365		34	3 trucs que j’aurais aimé savoir avant d'entrer au LYCÉE
+8Ywo-vpzwT4	4	627	24548	365		34	Si T’as -20 Ans, Ces 5 Habitudes vont Changer ta Vie
+M6U6jUZJQNc	4	571	68863	150		35	Si le Regard des Autres bride ton Potentiel, regarde cette vidéo (ft. Ethan Coll)
+Z6UNcg7dqwU	4	620	73098	240		34	5 trucs que j'aurais aimé savoir pour avoir la ROUTINE DU SOIR PARFAITE
+Tpcr_4ZoQKA	4	778	16470	365		34	Comment J’ai Transformé Mon Cerveau Grâce à la Lecture (tu peux me copier)
+TATHMjMSGaw	4	727	156969	60		34	Si t’es sérieux pour 2027, commence ces 7 habitudes maintenant.
+jGeAX8Gd9ug	4	189	129558	30		36	Les Habitudes du Matin Parfaites (Prouvées par la Science)
+GpQA8JuYf4w	4	335	3235	0		36	Comment apprendre n'importe quoi plus vite
+mKLniKtEFOs	4	262	13963	30		36	Comment PARLER à N'IMPORTE QUI (4 étapes)
+InuWeW1I-Sk	4	361	3812	30		36	Comment Obliger ton Cerveau à être Toujours Motivé
+GuAJ6sj5OFM	4	402	43476	30		36	Les 5 ERREURS que tu vas REGRETTER à 25 ans
+PMNA3L9m9pM	4	289	6400	14		36	Les Habitudes Parfaites Qui Vont Te Rendre Méconnaissable
+BAwbneK8s3Q	4	1728	39597	300		37	J’ai Testé les Habitudes les Plus Populaires Pendant 2 Ans (Tier List)
+zcBeEkUwgEo	4	1073	64178	30		37	70 h de scroll : comment ça a détruit mon cerveau ?
+xKq-TAzOrAc	4	842	83653	180		37	Comment votre chambre vous donne la flemme ?
+P-jkYQSwOOw	4	968	170210	270		37	Comment rendre ta vie PLUS ADDICTIVE qu’un jeu vidéo ?
+qvjbi3NkBCs	4	829	105852	90		37	Comment devenir OBSÉDÉ par son OBJECTIF ?
+B3vkAx7aNeQ	4	1948	301077	30		38	Êtes-vous heureux ?
+K96XVTJQ8xE	4	1644	138410	120		38	Voici la vraie histoire de Vice-Versa
+Vg04HSjEbWI	4	1213	94250	30		38	Et si Raiponce parlait de vous ?
+G69qF46fmHc	4	1098	197123	150		38	Le plus beau mensonge de Pixar
+Tf7m1a2ly0A	4	1690	69269	60		38	Et si tu pouvais tout avoir, tout de suite ?
+iarRi5ttZvU	4	717	389837	1095		39	Comment Être Plus DISCIPLINÉ - 6 Façons de Maîtriser l'Autodiscipline
+B0vFSq3hBis	4	1107	1302694	1825		39	Les gagnants ont besoin de discipline, pas de motivation
+aILwFj9-dwQ	4	1057	226842	1095		39	Miyamoto Musashi - Comment Construire votre Autodiscipline (4 clés importantes)
+Wq08eXpOvq8	4	1362	16553	150		39	Arrête de te Forcer : on t'a Menti sur la Discipline
+sDAfsfbUTr4	4	1949	59869	30		40	Quand tu arrêtes de t'inquiéter, tout commence à fonctionner
+L5IzOPq2XJg	2	939	187014	5		41	Viens, on recrée la Terre de zéro
+K8Ugw48gnNk	2	1505	586627	60		41	Comment Surveiller 8 Milliards d'Êtres Humains
+U8q9R_CoBYo	1	2009	511605	120		41	Vous allez tuer un Homme (et je vais vous le prouver)
+A8cdaKurEK0	1	1231	322056	270		41	L'Expérience de Pensée la Plus Terrifiante.
+UUSmBMWk2sI	4	482	562169	1460		42	La méthode FEYNMAN - Masterclass #1
+DC82uICmIKI	4	1296	1183232	365		43	Mes 5 Meilleurs Hacks de Cerveau pour la Rentrée
+u6wu_iY4xd8	4	2340	346663	730		42	Le Palais Mental - Masterclass #2
+wrFsapf0Enk	4	8798	50527175	730		44	KAIZEN: 1 an pour gravir l'Everest !
+AV8IxzS7xU8	4	2077	5317178	730		44	1 an pour devenir meilleur (Kaizen Contenu Exclusif)
+1Mnk9vBtmpw	4	214	269662	1825		45	Flemme de faire du sport ? regarde cette vidéo ! (motivation)
+iHwYTzb8_SM	4	1940	462682	2555		6	Le développement personnel est-il une escroquerie ?
+RkiZ88orTIo	4	2610	715637	730		6	Le stoïcisme : perdre sa colère
+wi0AswO93I4	4	463	1652289	2920		46	Avoir confiance en soi en 5min - 6 faits scientifiques surprenants
+vVJwq6C4ILM	4	905	319508	365		47	Le Secret Pour Avoir Confiance en Soi
+WpsLBoUcl6c	4	4284	1808856	730		48	Et si j'avais (enfin) confiance en moi ? Avec Christophe André
+2CVRBkwbsOc	4	1613	287107	330		49	Bonheur et confiance en soi
 `;
   return rows.trim().split("\n").map((line) => {
     const [id, th, d, v, a, s, c, t] = line.split("\t");
