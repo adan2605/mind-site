@@ -1,7 +1,7 @@
 "use strict";
 // Catalogue MIND : vidéos éducatives YouTube en français, triées et rangées par univers.
 // Une ligne par vidéo, champs séparés par des tabulations :
-// (j = vidéo visible dans MIND Junior, calculé d'après la chaîne : voir la liste junior plus bas)
+// (j = vidéo visible dans MIND Junior, calculé d'après la chaîne, le thème et la liste adultVideos : voir plus bas)
 // identifiant YouTube, univers (0 Histoire, 1 Philosophie, 2 Science, 3 Mystères, 4 Développement personnel, 5 Sciences de pointe, 6 Sujets qui marquent, 7 Psychologie), durée (s), vues,
 // âge approximatif en jours (vide si inconnu), passages sponsorisés début-fin (SponsorBlock), chaîne, titre.
 // Pour ajouter une vidéo : copier une ligne et la modifier. Les passages sponsorisés sont aussi mis à jour pendant la lecture.
@@ -1766,10 +1766,25 @@ ntb7fOO6XIo	6	3833	1297	300		65	Antisémitisme : généalogie d’un concept | C
     "Dr Nozman", "FabienOlicard", "Fabien Olicard La deuxième chaîne", "Inoxtag", "Tibo InShape RAW"]);
   // Thèmes réservés à l'espace 16+, quelle que soit la chaîne.
   const adultOnly = new Set(["Sciences de pointe", "Sujets qui marquent", "Psychologie"]);
+  // Vidéos réservées à l'espace 16+, même si leur chaîne est visible dans MIND Junior.
+  // Pour retirer une vidéo de MIND Junior : ajouter son identifiant YouTube ici.
+  const adultVideos = new Set([
+    // Crimes, escroqueries graves, sectes
+    "T1bOdQR10kE", "fR1ZmCzycQs", "lQziTFwMjvE", "n0xGiTxNIv4", "Xqf8G-W7gH4", "kuUg_7o_L50",
+    // Guerre, Shoah, armes, suicide
+    "nsI4gKT4qUc", "PMhqLQRpjhw", "7dpFeXV_hqs", "kw2J74iLgEQ",
+    // Drogues, addictions
+    "uC9PU0wVMro", "UPVea6lAtqw", "AjpL4mGByPg", "H57VdENVagk", "kRc45ySGUaE",
+    // Peur, corps et images choquantes
+    "Snx21UqMF6Y", "vlzg4zPu8RQ", "nSNMa5xRLPg", "6tbHySJJBYQ", "MkgEdDxPrJg", "PXdNkp5etoo",
+    "hut-HRcCD54", "GRYoMNZDGNM", "ZYD_AQON6zE", "v2utyy_GspE", "zrJxoXycDdk",
+    // Langage, jeu interdit aux mineurs, santé controversée
+    "KJLGifYzAQs", "AApAOepNuDY", "sJCwpFwFxoY", "gE9D2dtiGvI", "WDsu7_YwgQY",
+  ]);
   return rows.trim().split("\n").map((line) => {
     const [id, th, d, v, a, s, c, t] = line.split("\t");
     return {
-      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)], j: junior.has(channels[Number(c)]) && !adultOnly.has(themes[Number(th)]),
+      id, t, c: channels[Number(c)] ?? "", th: themes[Number(th)], j: junior.has(channels[Number(c)]) && !adultOnly.has(themes[Number(th)]) && !adultVideos.has(id),
       d: Number(d), v: Number(v), a: a === "" ? null : Number(a),
       s: s ? s.split(",").map((seg) => seg.split("-").map(Number)) : [],
     };
