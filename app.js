@@ -66,7 +66,6 @@ const pages = {
   feed: ["Pour vous", "Une sélection de vidéos éducatives en français, choisie pour toi."],
   inspiration: ["Que veux-tu découvrir aujourd’hui ?", "Choisis un univers."],
   suggestions: ["Suggestions", "Des vidéos proches de ce que tu as déjà regardé."],
-  creer: ["Créer un cours", "Décris un sujet : MIND prépare un brouillon privé de 3 scènes narrées."],
   parents: ["Espace parents", "Ce que MIND fait pour vos enfants, et ce que vous pouvez régler de votre côté."],
   historique: ["Historique", "Les vidéos que tu as ouvertes."],
   bibliotheque: ["Bibliothèque", "Les vidéos que tu as enregistrées."],
@@ -464,8 +463,6 @@ function render() {
       </ul>`;
     content.append(box);
     box.querySelector("#reset-profile").addEventListener("click", openWelcome);
-  } else if (page === "creer") {
-    createForm(content);
   } else {
     const ids = page === "bibliotheque" ? saved : history;
     cards(ids.filter(visible).map((id) => byId.get(id)).filter(Boolean), page === "bibliotheque" ?
